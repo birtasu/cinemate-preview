@@ -83,7 +83,7 @@ async function recommendations(){
    const results=await Promise.all(requests);return results.flatMap(d=>(d.results||[]).map(x=>({...x,media_type:t})));
   }));
   const feedback=state.settings.recommendationFeedback||{};
-  const all=[...related.flat(),...discovered.flat()].filter(x=>!own.has(x.media_type+":"+x.id)&&!excluded.size||false);
+  const all=[...related.flat(),...discovered.flat()];
   const valid=all.filter(x=>!own.has(x.media_type+":"+x.id)&&!(x.genre_ids||[]).some(id=>excluded.has(id))&&feedback[x.media_type+":"+x.id]!=="seen"&&feedback[x.media_type+":"+x.id]!=="disliked");
   const unique=new Map();valid.forEach(x=>{const k=x.media_type+":"+x.id;if(!unique.has(k)||scoreCandidate(x,prefs)>scoreCandidate(unique.get(k),prefs))unique.set(k,x)});
   state.recommendations=[...unique.values()].sort((a,b)=>scoreCandidate(b,prefs)-scoreCandidate(a,prefs));
