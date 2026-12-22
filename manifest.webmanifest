@@ -1,0 +1,9 @@
+{
+  "name": "CineMate",
+  "short_name": "CineMate",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101014",
+  "theme_color": "#101014",
+  "icons": []
+}
