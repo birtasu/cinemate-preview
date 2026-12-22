@@ -41,3 +41,7 @@ nav{display:flex;gap:5px;align-items:center}.nav{font-size:13px}.poster-button{d
 .season-counts li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 11px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;line-height:1.4;}
 .season-counts li span{min-width:0;color:var(--text);}
 .season-counts li b{flex:0 0 auto;color:#f0bd65;text-align:right;}
+
+/* CineMate 0.8.0 — personal recommendation shelves and feedback */
+.rec-shelf{margin:24px 0 34px}.rec-shelf-head{margin-bottom:14px}.rec-shelf-head h3{font:600 22px 'Playfair Display',serif;margin:0 0 5px}.rec-shelf-head p{font-size:12px;color:var(--muted);margin:0}.rec-feedback{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}.rec-feedback .small-btn{flex:1 1 auto;min-width:0;padding:7px 6px;font-size:10px}.rec-feedback .selected{border-color:#a94b55;background:#48252b;color:#fff}
+@media(max-width:420px){.rec-feedback{gap:4px}.rec-feedback .small-btn{font-size:9px;padding:7px 4px}}
