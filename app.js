@@ -58,7 +58,7 @@ function renderRecommendationTabs(){const count=(state.settings.dismissedRecomme
 async function renderHiddenRecommendations(){
  renderRecommendationTabs();const box=$("#hiddenRecSections");if(!box)return;
  const keys=state.settings.dismissedRecommendations||[];if(!keys.length){state.hiddenRecommendations=[];box.innerHTML='<div class="empty"><b>Прихованих рекомендацій немає</b>Якщо якась рекомендація не підійде, її можна буде приховати тут.</div>';return;}
- const filter=state.recFilter||"all";const wanted=keys.map(key=>{const m=/^(movie|tv):(\\d+)$/.exec(key);return m?{key,type:m[1],id:Number(m[2])}:null}).filter(x=>x&&(filter==="all"||x.type===filter));
+ const filter=state.recFilter||"all";const wanted=keys.map(key=>{const m=/^(movie|tv):(\d+)$/.exec(key);return m?{key,type:m[1],id:Number(m[2])}:null}).filter(x=>x&&(filter==="all"||x.type===filter));
  if(!wanted.length){box.innerHTML='<div class="empty"><b>У цій категорії нічого немає</b>Спробуй інший фільтр.</div>';return;}
  box.innerHTML='<div class="empty">Завантажую приховані фільми й серіали…</div>';
  const cached=new Map(state.hiddenRecommendations.map(x=>[x.key,x]));
