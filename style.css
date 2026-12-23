@@ -528,6 +528,7 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
   #detailModal:has(>.detail-card){
     position:fixed!important;inset:0!important;
     display:grid!important;place-items:center!important;
+    justify-content:center!important;align-content:center!important;
     padding:0!important;margin:0!important;
     overflow:hidden!important;
   }
