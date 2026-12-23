@@ -56,7 +56,7 @@
   updateQueueStatus();if(queue.length)runQueue();
  }
  function exportCache(){const saved=readCache(),out={};for(const [key,value] of Object.entries(saved)){if(value?.savedAt>Date.now()-30*86400000&&value.result?.source?.startsWith("Gemini"))out[key]=value}return out}
- function importCache(remote){if(!remote||typeof remote!=="object")return;const saved=readCache();for(const [key,value] of Object.entries(remote)){if(!/^((movie)|(tv)):\\d+:gemini$/.test(key)||!value?.result?.source?.startsWith("Gemini")||!value.savedAt)continue;if(!saved[key]||Number(value.savedAt)>Number(saved[key].savedAt||0))saved[key]=value}try{localStorage.setItem("cinemate-mood-cache",JSON.stringify(saved))}catch{}Object.entries(saved).forEach(([k,v])=>{if(v?.savedAt>Date.now()-30*86400000)cache.set(k,v.result)})}
+ function importCache(remote){if(!remote||typeof remote!=="object")return;const saved=readCache();for(const [key,value] of Object.entries(remote)){if(!/^((movie)|(tv)):\d+:gemini$/.test(key)||!value?.result?.source?.startsWith("Gemini")||!value.savedAt)continue;if(!saved[key]||Number(value.savedAt)>Number(saved[key].savedAt||0))saved[key]=value}try{localStorage.setItem("cinemate-mood-cache",JSON.stringify(saved))}catch{}Object.entries(saved).forEach(([k,v])=>{if(v?.savedAt>Date.now()-30*86400000)cache.set(k,v.result)})}
  window.CineMateMood={enqueue,exportCache,importCache,findCached:(id,type)=>findCached(id,type),status:updateQueueStatus};
  const original=showDetails;
  showDetails=async function(id,type){
