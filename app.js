@@ -173,7 +173,7 @@ async function showDetails(id,type){$("#detailContent").innerHTML='<div class="e
   if(seasonList){
    const rows=seasonList.querySelectorAll("li");
    (d.seasons||[]).forEach((season,index)=>{
-    const n=Number(season.season_number),row=rows[index];if(!row||n<=0)return;
+    const n=Number(season.season_number),row=rows[index];if(!row||n<=0)return;row.classList.add("season-row");
     const btn=document.createElement("button");btn.className="small-btn season-preview-btn";btn.textContent="▶ Огляд сезону";
     btn.dataset.seasonPreview=String(n);btn.dataset.seriesId=String(id);btn.dataset.seriesTitle=title;row.appendChild(btn);
     const slot=document.createElement("div");slot.className="season-video-slot";slot.id="seasonVideo"+n;row.appendChild(slot);
