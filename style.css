@@ -681,3 +681,6 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
  }
  #editModal .modal-card>.close{top:0;margin:-8px -6px -42px 0}
 }
+
+/* The hidden state must override the modal's forced flex layout. */
+#editModal.hidden{display:none!important}
