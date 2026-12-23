@@ -438,3 +438,16 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
     margin:auto;align-self:center;justify-self:center;border-radius:18px;
   }
 }
+
+
+/* Keep the detail dialog close control visible while its content scrolls */
+#detailModal .detail-card>.close{
+  position:sticky;top:8px;z-index:20;
+  display:grid;place-items:center;
+  float:none;width:42px;height:42px;
+  margin:8px 8px -50px auto;padding:0;
+  border:1px solid rgba(139,210,255,.45);border-radius:50%;
+  background:rgba(10,24,40,.96);color:#dff3ff;
+  font-size:29px;line-height:1;box-shadow:0 4px 18px #0009;
+  cursor:pointer;pointer-events:auto;
+}
