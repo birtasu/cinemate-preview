@@ -367,3 +367,50 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
+
+
+/* Detail modal: reliable scrolling + collapsed secondary information */
+.modal:has(.detail-card){
+  display:flex;align-items:center;justify-content:center;
+  overflow-y:auto;overscroll-behavior:contain;
+  padding:16px;
+}
+.modal:has(.detail-card) .detail-card{
+  flex:0 0 auto;max-height:calc(100dvh - 32px);
+  min-height:0;overflow-x:hidden;overflow-y:auto;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  scrollbar-gutter:stable;scrollbar-width:thin;
+}
+.detail-card>.close{position:sticky;float:right;top:10px;margin:10px 12px -48px 0;right:auto}
+.detail-more{margin:0 24px 26px;border:1px solid rgba(125,181,225,.2);border-radius:14px;background:rgba(17,34,52,.62);overflow:hidden}
+.detail-more>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:16px 18px;min-height:58px;cursor:pointer;list-style:none;
+  color:#eaf5ff;font-weight:700;user-select:none;
+}
+.detail-more>summary::-webkit-details-marker{display:none}
+.detail-more>summary:after{content:"＋";color:#8bd2ff;font-size:21px;font-weight:400;transition:transform .2s}
+.detail-more[open]>summary:after{content:"−"}
+.detail-more>summary small{margin-left:auto;color:#92abc3;font-size:11px;font-weight:500;text-align:right}
+.detail-more[open]>summary{border-bottom:1px solid rgba(125,181,225,.18);background:rgba(74,153,211,.08)}
+.detail-more .detail-extra{padding:14px 18px 20px}
+@media(max-width:700px){
+  .modal:has(.detail-card){
+    display:flex;align-items:flex-start;justify-content:center;
+    padding:10px 10px calc(10px + env(safe-area-inset-bottom));
+    overflow-y:auto;
+  }
+  .modal:has(.detail-card) .detail-card{
+    width:100%;max-height:calc(100dvh - 20px - env(safe-area-inset-bottom));
+    margin:0;flex:0 0 auto;border-radius:18px;
+    overflow-x:hidden;overflow-y:auto;
+    -webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;
+    padding-bottom:8px;
+  }
+  .detail-card>.close{top:8px;margin:8px 8px -44px 0}
+  .detail-hero{padding:20px 16px 22px;align-items:flex-start}
+  .detail-more{margin:0 14px 20px}
+  .detail-more>summary{padding:14px;min-height:54px;flex-wrap:wrap}
+  .detail-more>summary small{font-size:10px}
+  .detail-more .detail-extra{padding:12px 14px 16px}
+}
