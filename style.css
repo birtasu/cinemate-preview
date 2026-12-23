@@ -452,27 +452,3 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
     overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;
   }
 }
-
-
-/* Final mobile dialog layout: fixed viewport bounds, independent content scroller */
-@media(max-width:700px){
-  #detailModal:has(>.detail-card){
-    display:block;position:fixed;inset:0;overflow:hidden;
-    padding:0;
-  }
-  #detailModal:has(>.detail-card)>.detail-card{
-    position:fixed;top:calc(env(safe-area-inset-top) + 10px);
-    bottom:calc(env(safe-area-inset-bottom) + 10px);
-    left:10px;right:10px;width:auto;height:auto;max-height:none;min-height:0;
-    margin:0;border-radius:18px;display:block;overflow:hidden;
-  }
-  #detailModal:has(>.detail-card)>.detail-card>.close{
-    position:absolute;top:8px;right:10px;z-index:5;
-    float:none;margin:0;
-  }
-  #detailModal:has(>.detail-card)>.detail-card>#detailContent{
-    position:absolute;inset:0;min-height:0;height:auto;
-    overflow-x:hidden;overflow-y:auto;
-    overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;
-  }
-}
