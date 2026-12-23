@@ -1,5 +1,87 @@
 const $=s=>document.querySelector(s);
 const state={items:[],settings:{tmdbKey:"",ghToken:"",gistId:""},syncTimer:null,syncPromise:null,syncAgain:false,searchResults:[],recommendations:[],hiddenRecommendations:[],recView:"recommendations",recFilter:"all",hiddenRecFilter:"all",activeCollection:"",selectedCalendarDate:"",newEpisodes:[],notificationBaseline:{},genres:{movie:{},tv:{}},genreList:[]};
+
+const SUPABASE_URL="https://wobbmuvkvqxvcxkkxgpj.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_LVEoiB3lHR-q5uDY474Qew_KnGX2AwE";
+let supabaseClient=null,supabaseSession=null,supabaseSyncPromise=null;
+function updateAuthButton(){
+ const b=$("#authBtn");if(!b)return;
+ if(supabaseSession?.user){b.textContent="✓ "+(supabaseSession.user.email||"Google");b.title="Натисни, щоб вийти";b.classList.add("authenticated")}
+ else{b.textContent="Увійти через Google";b.title="Синхронізувати CineMate через Google";b.classList.remove("authenticated")}
+}
+async function loadSupabaseData(){
+ if(!supabaseClient||!supabaseSession?.user)return;
+ const userId=supabaseSession.user.id;
+ try{
+  const {data,error}=await supabaseClient.from("cinemate_data").select("data,updated_at").eq("user_id",userId).maybeSingle();
+  if(error)throw error;
+  if(data?.data){
+   if(localStorage.getItem("cinemate-local-dirty")){
+    await syncSupabaseData();
+   }else{
+    const remote=data.data;
+    if(Array.isArray(remote.items)){
+     state.items=remote.items.map(i=>({...i,status:i.status||"watchlist",lastSeason:Number(i.lastSeason||0),lastEpisode:Number(i.lastEpisode||0),seasonStats:Array.isArray(i.seasonStats)?i.seasonStats:[],collections:Array.isArray(i.collections)?i.collections:[],priority:Number(i.priority||3)}));
+     localStorage.setItem("cinemate-data",JSON.stringify(state.items));
+    }
+    if(remote.settings&&typeof remote.settings==="object"){
+     state.settings={...state.settings,...remote.settings};
+     localStorage.setItem("cinemate-settings",JSON.stringify(state.settings));
+    }
+    if(remote.moodAnalyses)window.CineMateMood?.importCache?.(remote.moodAnalyses);
+    localStorage.removeItem("cinemate-local-dirty");
+    localStorage.setItem("cinemate-last-sync",data.updated_at||new Date().toISOString());
+    render();renderCollections();renderCalendar();
+    toast("Особисті дані завантажено з хмари");
+   }
+  }else{
+   // First Google sign-in: preserve the existing Gist as the migration source when configured.
+   if(state.settings.ghToken&&state.settings.gistId)await pullCloud();
+   if(await syncSupabaseData())toast("Початкові дані перенесено до особистої хмари");
+  }
+ }catch(e){toast("Помилка Supabase: "+(e.message||"не вдалося завантажити дані"))}
+}
+async function syncSupabaseData(){
+ if(!supabaseClient||!supabaseSession?.user)return;
+ if(supabaseSyncPromise)return supabaseSyncPromise;
+ supabaseSyncPromise=(async()=>{
+  const dirtyAtStart=localStorage.getItem("cinemate-local-dirty");
+  const payload={version:1,updatedAt:new Date().toISOString(),items:state.items,settings:state.settings,moodAnalyses:window.CineMateMood?.exportCache?.()||{}};
+  const {error}=await supabaseClient.from("cinemate_data").upsert({user_id:supabaseSession.user.id,data:payload,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+  if(error)throw error;
+  if(dirtyAtStart&&localStorage.getItem("cinemate-local-dirty")===dirtyAtStart)localStorage.removeItem("cinemate-local-dirty");
+  localStorage.setItem("cinemate-last-sync",new Date().toISOString());
+  toast("Синхронізовано з особистою хмарою");
+ })();
+ try{await supabaseSyncPromise;return true}catch(e){toast("Помилка хмарної синхронізації: "+(e.message||"невідома помилка"));return false}
+ finally{supabaseSyncPromise=null}
+}
+async function initSupabase(){
+ if(!window.supabase?.createClient){toast("Не завантажилась бібліотека авторизації Supabase");return}
+ supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+ const {data,error}=await supabaseClient.auth.getSession();
+ if(error)throw error;
+ supabaseSession=data.session;
+ updateAuthButton();
+ supabaseClient.auth.onAuthStateChange((event,session)=>{
+  supabaseSession=session;updateAuthButton();
+  if(event==="SIGNED_IN")setTimeout(()=>loadSupabaseData(),0);
+ });
+ if(supabaseSession)await loadSupabaseData();
+}
+$("#authBtn")?.addEventListener("click",async()=>{
+ if(!supabaseClient){toast("Supabase ще не ініціалізовано");return}
+ if(supabaseSession){
+  if(!confirm("Вийти з Google-акаунта?"))return;
+  const {error}=await supabaseClient.auth.signOut();
+  if(error)toast("Не вдалося вийти: "+error.message);
+  else{supabaseSession=null;updateAuthButton();toast("Вихід виконано")}
+ }else{
+  const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname}});
+  if(error)toast("Не вдалося увійти: "+error.message);
+ }
+});
+
 const API="https://api.themoviedb.org/3",IMG="https://image.tmdb.org/t/p/w500",BACK="https://image.tmdb.org/t/p/w780";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const titleOf=x=>x.title||x.name||"Без назви",yearOf=x=>(x.release_date||x.first_air_date||"").slice(0,4),typeOf=x=>x.media_type||x.type||"movie",typeName=t=>t==="tv"?"Серіал":"Фільм";
@@ -238,17 +320,17 @@ $("#nextMonth").onclick=()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1
 async function gistRequest(method,url,body){const headers={Authorization:"Bearer "+state.settings.ghToken,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};if(body)headers["Content-Type"]="application/json";const r=await fetch(url,{method,cache:"no-store",headers,body:body?JSON.stringify(body):undefined});if(!r.ok){let msg="GitHub API: "+r.status;try{msg=(await r.json()).message||msg}catch{}throw Error(msg)}return r.json()}
 async function syncCloud(){if(!state.settings.ghToken){toast("Додай GitHub token у налаштуваннях");return}if(state.syncPromise){state.syncAgain=true;return state.syncPromise}state.syncPromise=(async()=>{let keepGoing=true;while(keepGoing){state.syncAgain=false;const dirtyAtStart=localStorage.getItem("cinemate-local-dirty"),itemsSnapshot=JSON.stringify(state.items),preferencesSnapshot={excludedGenres:state.settings.excludedGenres||[],favoritePeople:state.settings.favoritePeople||[],dismissedRecommendations:state.settings.dismissedRecommendations||[],yearlyGoal:state.settings.yearlyGoal||{movie:30,tv:10}};try{toast("Синхронізація…");const content=JSON.stringify({version:7,updatedAt:new Date().toISOString(),items:JSON.parse(itemsSnapshot),preferences:preferencesSnapshot,moodAnalyses:window.CineMateMood?.exportCache?.()||{}},null,2);let gist;if(state.settings.gistId)gist=await gistRequest("PATCH","https://api.github.com/gists/"+state.settings.gistId,{files:{"cinemate-data.json":{content}}});else{gist=await gistRequest("POST","https://api.github.com/gists",{description:"CineMate personal movie journal",public:false,files:{"cinemate-data.json":{content}}});state.settings.gistId=gist.id;localStorage.setItem("cinemate-settings",JSON.stringify(state.settings));$("#gistId").value=gist.id}localStorage.setItem("cinemate-last-sync",gist.updated_at||new Date().toISOString());const dirtyNow=localStorage.getItem("cinemate-local-dirty");if(dirtyAtStart&&dirtyNow===dirtyAtStart)localStorage.removeItem("cinemate-local-dirty");else if(dirtyNow&&dirtyNow!==dirtyAtStart)state.syncAgain=true;toast("Синхронізовано з GitHub Gist");keepGoing=state.syncAgain}catch(e){toast("Помилка синхронізації: "+e.message);keepGoing=false}}})();try{await state.syncPromise}finally{state.syncPromise=null}}
 async function pullCloud(){if(!state.settings.ghToken||!state.settings.gistId)return;try{if(localStorage.getItem("cinemate-local-dirty")){toast("Знайдено локальні зміни — зберігаю їх у Gist замість перезапису");await syncCloud();return}const gist=await gistRequest("GET","https://api.github.com/gists/"+state.settings.gistId),f=gist.files?.["cinemate-data.json"];if(!f?.content)return;const lastSync=Date.parse(localStorage.getItem("cinemate-last-sync")||""),remoteUpdated=Date.parse(gist.updated_at||"");if(localStorage.getItem("cinemate-data")!==null&&Number.isFinite(lastSync)&&Number.isFinite(remoteUpdated)&&remoteUpdated<lastSync){toast("Gist повернув застарілу копію — залишив актуальні локальні дані");return}if(localStorage.getItem("cinemate-local-dirty")){toast("Під час завантаження з'явилися локальні зміни — зберігаю їх у Gist");await syncCloud();return}const data=JSON.parse(f.content);if(data.moodAnalyses)window.CineMateMood?.importCache?.(data.moodAnalyses);if(Array.isArray(data.items)){if(data.preferences){state.settings.excludedGenres=data.preferences.excludedGenres||state.settings.excludedGenres||[];state.settings.favoritePeople=data.preferences.favoritePeople||state.settings.favoritePeople||[];state.settings.dismissedRecommendations=data.preferences.dismissedRecommendations||state.settings.dismissedRecommendations||[];state.settings.recommendationFeedback=data.preferences.recommendationFeedback||state.settings.recommendationFeedback||{};state.settings.yearlyGoal=data.preferences.yearlyGoal||state.settings.yearlyGoal||{movie:30,tv:10};migrateRecommendationPreferences();localStorage.setItem("cinemate-settings",JSON.stringify(state.settings))}state.items=data.items.map(i=>({...i,status:i.status||"watchlist",lastSeason:Number(i.lastSeason||0),lastEpisode:Number(i.lastEpisode||0),seasonStats:Array.isArray(i.seasonStats)?i.seasonStats:[],collections:Array.isArray(i.collections)?i.collections:[],priority:Number(i.priority||3)}));localStorage.setItem("cinemate-data",JSON.stringify(state.items));render();renderCollections();renderCalendar();toast("Дані завантажено з Gist")}}catch(e){toast("Не вдалося завантажити Gist: "+e.message)}}
-function scheduleSync(){clearTimeout(state.syncTimer);state.syncTimer=setTimeout(syncCloud,1800)}
+function scheduleSync(){clearTimeout(state.syncTimer);state.syncTimer=setTimeout(()=>{if(supabaseSession)syncSupabaseData();else if(state.settings.ghToken)syncCloud()},1800)}
 function showView(name){document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view===name));document.querySelectorAll(".view").forEach(v=>v.classList.add("hidden"));$("#"+name+"View").classList.remove("hidden");if(name==="recommendations"){state.recView="recommendations";renderRecommendationTabs();recommendations();}if(name==="insights"){loadGenres().then(renderInsights)}if(name==="charts")loadCharts();if(name==="calendar")renderCalendar();if(name==="collections")renderCollections();if(name==="newEpisodes"){renderNewEpisodes();checkNewEpisodes(false)}}
 $("#calendarGrid").addEventListener("click",e=>{const day=e.target.closest("[data-calendar-date]");if(!day)return;state.selectedCalendarDate=day.dataset.calendarDate;renderCalendar();});
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.add){const t=b.dataset.type,id=Number(b.dataset.add),x=state.searchResults.find(v=>v.id===id&&v.media_type===t)||state.recommendations.find(v=>v.id===id&&v.media_type===t);if(x)addItem(x,t);else tmdb(`/${t}/${id}`).then(x=>addItem(x,t)).catch(err=>toast(err.message))}if(b.dataset.detail)showDetails(Number(b.dataset.detail),b.dataset.type);if(b.dataset.playTrailer)playTrailer(b.dataset.playTrailer,b.dataset.trailerTitle||"Трейлер");if(b.dataset.seasonPreview!==undefined)loadSeasonPreview(b);if(b.dataset.edit)openEdit(Number(b.dataset.edit),b.dataset.type);if(b.dataset.close)$("#"+b.dataset.close).classList.add("hidden");if(b.dataset.person){const people=state.settings.favoritePeople||(state.settings.favoritePeople=[]),id=Number(b.dataset.person),idx=people.findIndex(v=>v.id===id);if(idx>=0)people.splice(idx,1);else people.push({id,name:b.dataset.personName,role:b.dataset.personRole});localStorage.setItem("cinemate-settings",JSON.stringify(state.settings));scheduleSync();showDetails(Number(document.querySelector("#detailContent [data-add]")?.dataset.add||0),document.querySelector("#detailContent [data-add]")?.dataset.type||"movie");toast(idx>=0?"Прибрано з улюблених":"Додано до улюблених")}if(b.dataset.recAction){const id=Number(b.dataset.recId),type=b.dataset.recType;if(b.dataset.recAction==="watchlist")addRecommendationToWatchlist(id,type);if(b.dataset.recAction==="watched")addRecommendationToWatched(id,type);if(b.dataset.recAction==="dismiss")dismissRecommendation(id,type);if(b.dataset.recAction==="restore")restoreRecommendation(b.dataset.recKey)}if(b.dataset.recView){setRecommendationView(b.dataset.recView)}if(b.dataset.collection!==undefined){state.activeCollection=b.dataset.collection;renderCollections()}if(b.dataset.rec){document.querySelectorAll("#"+(state.recView==="hidden"?"hiddenRecPane":"recPane")+" .rec-tab").forEach(x=>x.classList.toggle("active",x===b));if(state.recView==="hidden"){state.hiddenRecFilter=b.dataset.rec;renderHiddenRecommendations()}else{state.recFilter=b.dataset.rec;renderRecommendations(b.dataset.rec)}}});
-$("#searchForm").addEventListener("submit",e=>{e.preventDefault();search()});document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));["#typeFilter","#statusFilter","#sortFilter","#yearFilter","#genreFilter","#ratingFilter"].forEach(s=>$(s).addEventListener("change",render));$("#refreshRecs").onclick=()=>recommendations();$("#refreshCharts").onclick=loadCharts;
+$("#searchForm").addEventListener("submit",e=>{e.preventDefault();search()});document.querySelectorAll(".nav[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));["#typeFilter","#statusFilter","#sortFilter","#yearFilter","#genreFilter","#ratingFilter"].forEach(s=>$(s).addEventListener("change",render));$("#refreshRecs").onclick=()=>recommendations();$("#refreshCharts").onclick=loadCharts;
 $("#editStatus").addEventListener("change",()=>{$("#priorityWrap").style.display=$("#editStatus").value==="watchlist"?"block":"none"});$("#editForm").addEventListener("submit",e=>{e.preventDefault();const id=Number(e.currentTarget.dataset.id),type=e.currentTarget.dataset.type,it=itemFor(id,type);if(!it)return;const raw=$("#editRating").value,n=raw?Number(raw):null;if(n!==null&&(!Number.isInteger(n)||n<1||n>10)){toast("Оцінка має бути цілим числом від 1 до 10");return}it.status=$("#editStatus").value;it.priority=Number($("#editPriority").value||3);it.rating=n;const previousWatchedDate=it.watchedDate;it.watchedDate=$("#editDate").value;it.notes=$("#editNotes").value.trim();it.collections=[...new Set($("#editCollections").value.split(",").map(v=>v.trim()).filter(Boolean))];if(type==="tv"){const previous=episodePosition(it.lastSeason,it.lastEpisode),next=episodePosition($("#editSeason").value,$("#editEpisode").value);const ss=(it.seasonStats||[]).find(s=>Number(s.season)===next.season);if(next.season>0&&(!ss||next.episode>Number(ss.released??ss.total??0))){toast("Перевір номер сезону та серії за даними TMDB");return;}const viewingDate=$("#editDate").value||new Date().toISOString().slice(0,10);if(!Array.isArray(it.watchedEpisodeHistory))it.watchedEpisodeHistory=[];if(it.watchedEpisodeHistory.length===0&&previous.season>0&&previous.episode>0&&previousWatchedDate)it.watchedEpisodeHistory.push({season:previous.season,episode:previous.episode,date:previousWatchedDate});recordEpisodeProgress(it,previous,next,viewingDate);it.lastSeason=next.season;it.lastEpisode=next.episode;}if(it.status==="watched"&&!it.watchedDate)it.watchedDate=new Date().toISOString().slice(0,10);saveLocal();$("#editModal").classList.add("hidden");if(!$("#detailModal").classList.contains("hidden"))showDetails(id,type);toast("Твій запис оновлено")});
 ["#yearFilter","#genreFilter"].forEach(sel=>$(sel).addEventListener("change",render));
 $("#genrePrefsBtn").onclick=async()=>{await loadGenres();renderGenrePreferences();$("#genreModal").classList.remove("hidden")};$("#saveGenrePrefs").onclick=()=>{state.settings.excludedGenres=[...document.querySelectorAll("#genrePreferenceList input:checked")].map(x=>Number(x.value));localStorage.setItem("cinemate-settings",JSON.stringify(state.settings));scheduleSync();$("#genreModal").classList.add("hidden");renderRecommendations();toast("Виключення жанрів збережено")};
-$("#settingsBtn").onclick=()=>{window.CineMateMood?.status?.();$("#tmdbKey").value=state.settings.tmdbKey;$("#geminiKey").value=state.settings.geminiKey||"";$("#ghToken").value=state.settings.ghToken;$("#gistId").value=state.settings.gistId;$("#modal").classList.remove("hidden")};$("#closeModal").onclick=()=>$("#modal").classList.add("hidden");$("#saveSettings").onclick=()=>{state.settings={...state.settings,tmdbKey:$("#tmdbKey").value.trim(),geminiKey:$("#geminiKey").value.trim(),ghToken:$("#ghToken").value.trim(),gistId:$("#gistId").value.trim()};localStorage.setItem("cinemate-settings",JSON.stringify(state.settings));$("#modal").classList.add("hidden");toast("Налаштування збережено");if(state.settings.ghToken&&state.settings.gistId)pullCloud()};$("#syncNow").onclick=syncCloud;$("#testGemini").onclick=async()=>{const key=$("#geminiKey").value.trim();if(!key){$("#geminiStatus").textContent="Спочатку встав Gemini API Key.";return}$("#geminiStatus").textContent="Перевіряю доступні моделі…";$("#testGemini").disabled=true;try{const result=await window.CineMateGemini.test(key);$("#geminiStatus").textContent="Підключення працює · модель "+result.model;toast("Gemini API працює")}catch(e){$("#geminiStatus").textContent="Помилка: "+e.message;toast("Gemini: "+e.message)}finally{$("#testGemini").disabled=false}};
+$("#settingsBtn").onclick=()=>{window.CineMateMood?.status?.();$("#tmdbKey").value=state.settings.tmdbKey;$("#geminiKey").value=state.settings.geminiKey||"";$("#ghToken").value=state.settings.ghToken;$("#gistId").value=state.settings.gistId;$("#modal").classList.remove("hidden")};$("#closeModal").onclick=()=>$("#modal").classList.add("hidden");$("#saveSettings").onclick=()=>{state.settings={...state.settings,tmdbKey:$("#tmdbKey").value.trim(),geminiKey:$("#geminiKey").value.trim(),ghToken:$("#ghToken").value.trim(),gistId:$("#gistId").value.trim()};localStorage.setItem("cinemate-settings",JSON.stringify(state.settings));$("#modal").classList.add("hidden");toast("Налаштування збережено");if(supabaseSession)syncSupabaseData();else if(state.settings.ghToken&&state.settings.gistId)pullCloud()};$("#syncNow").onclick=()=>{if(supabaseSession)syncSupabaseData();else if(state.settings.ghToken)syncCloud();else toast("Увійди через Google для хмарної синхронізації")};$("#testGemini").onclick=async()=>{const key=$("#geminiKey").value.trim();if(!key){$("#geminiStatus").textContent="Спочатку встав Gemini API Key.";return}$("#geminiStatus").textContent="Перевіряю доступні моделі…";$("#testGemini").disabled=true;try{const result=await window.CineMateGemini.test(key);$("#geminiStatus").textContent="Підключення працює · модель "+result.model;toast("Gemini API працює")}catch(e){$("#geminiStatus").textContent="Помилка: "+e.message;toast("Gemini: "+e.message)}finally{$("#testGemini").disabled=false}};
 $("#goalYear")?.addEventListener("change",renderYearGoals);
 $("#saveGoals")?.addEventListener("click",()=>{state.settings.yearlyGoal={movie:Math.max(1,Number($("#movieGoal").value||30)),tv:Math.max(1,Number($("#tvGoal").value||10))};localStorage.setItem("cinemate-settings",JSON.stringify(state.settings));scheduleSync();renderYearGoals();toast("Кіноцілі збережено")});
 $("#enableNotifications")?.addEventListener("click",async()=>{if(!("Notification" in window)){toast("Цей браузер не підтримує сповіщення");return}const permission=await Notification.requestPermission();toast(permission==="granted"?"Сповіщення увімкнено":"Дозвіл на сповіщення не надано")});
 $("#addRewatch")?.addEventListener("click",()=>{const form=$("#editForm"),it=itemFor(Number(form.dataset.id),form.dataset.type);if(!it)return;const date=prompt("Дата повторного перегляду (РРРР-ММ-ДД)",new Date().toISOString().slice(0,10));if(!date)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){toast("Вкажи дату у форматі РРРР-ММ-ДД");return}const raw=prompt("Оцінка за повторний перегляд (1–10), необов’язково","");let rating=null;if(raw!==null&&raw.trim()){rating=Number(raw);if(!Number.isInteger(rating)||rating<1||rating>10){toast("Оцінка має бути від 1 до 10");return}}it.rewatches=Array.isArray(it.rewatches)?it.rewatches:[];it.rewatches.push({date,rating});it.rewatches.sort((a,b)=>a.date.localeCompare(b.date));$("#rewatchList").innerHTML=it.rewatches.map(r=>`<div class="rewatch-entry">${formatDate(r.date)}${r.rating?` · ${r.rating}/10`:""}</div>`).join("");saveLocal();toast("Повторний перегляд додано")});
-(async()=>{await loadLocal();render();renderCollections();renderCalendar();await loadGenres();if(state.settings.ghToken&&state.settings.gistId)await pullCloud();await loadMissingTvStatuses();render();renderCollections();if(state.settings.tmdbKey){await checkNewEpisodes(false);setInterval(()=>{if(document.visibilityState==="visible")checkNewEpisodes(false)},6*60*60*1000)}if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{})})();
+(async()=>{await loadLocal();try{await initSupabase()}catch(e){toast("Supabase тимчасово недоступний: "+(e.message||"помилка авторизації"))}render();renderCollections();renderCalendar();await loadGenres();if(!supabaseSession&&state.settings.ghToken&&state.settings.gistId)await pullCloud();await loadMissingTvStatuses();render();renderCollections();if(state.settings.tmdbKey){await checkNewEpisodes(false);setInterval(()=>{if(document.visibilityState==="visible")checkNewEpisodes(false)},6*60*60*1000)}if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{})})();
