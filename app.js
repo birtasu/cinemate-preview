@@ -196,7 +196,9 @@ function episodesBetween(it,from,to){
 }
 function recordEpisodeProgress(it,from,to,date){
  it.watchedEpisodeHistory=Array.isArray(it.watchedEpisodeHistory)?it.watchedEpisodeHistory:[];
- if(episodePositionCompare(to,from)<=0||!to.season||!to.episode)return 0;
+ // Progress is the authoritative watched boundary: remove episodes beyond it when the user rewinds.
+ it.watchedEpisodeHistory=it.watchedEpisodeHistory.filter(e=>episodePositionCompare(episodePosition(e.season,e.episode),to)<=0);
+ if(!to.season||!to.episode||episodePositionCompare(to,from)<=0)return 0;
  const seen=new Set(it.watchedEpisodeHistory.map(e=>String(e.season)+':'+String(e.episode)+':'+String(e.date)));
  const additions=episodesBetween(it,from,to);let added=0;
  additions.forEach(e=>{const key=String(e.season)+':'+String(e.episode)+':'+date;if(seen.has(key))return;it.watchedEpisodeHistory.push({...e,date});seen.add(key);added++});
