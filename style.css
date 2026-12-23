@@ -853,3 +853,53 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
   .movie-card .card-actions>.small-btn,
   .movie-card .rec-feedback>.small-btn{font-size:9px;padding:7px 3px}
 }
+
+
+/* Mobile detail modal: group the movie actions into clear, equal touch targets. */
+@media(max-width:700px){
+  #detailModal .detail-hero .detail-actions{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    width:100%;
+    margin-top:16px;
+    align-items:stretch;
+  }
+  #detailModal .detail-actions>button,
+  #detailModal .detail-actions>a{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    min-height:44px;
+    margin:0;
+    padding:9px 8px;
+    text-align:center;
+    text-decoration:none;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    line-height:1.25;
+    font-size:12px;
+  }
+  #detailModal .detail-actions>[data-play-trailer],
+  #detailModal .detail-actions>.trailer-search{
+    grid-column:1/-1;
+  }
+  #detailModal .detail-actions>:only-child{
+    grid-column:1/-1;
+  }
+  #detailModal .detail-actions>:nth-child(2):last-child{
+    grid-column:1/-1;
+  }
+}
+@media(max-width:380px){
+  #detailModal .detail-hero .detail-actions{gap:6px}
+  #detailModal .detail-actions>button,
+  #detailModal .detail-actions>a{
+    min-height:42px;
+    padding:8px 6px;
+    font-size:11px;
+  }
+}
