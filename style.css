@@ -483,3 +483,17 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
   #detailModal .detail-card>.close{top:8px;right:10px}
   #detailModal #detailContent{display:block;overflow:visible}
 }
+
+
+/* Keep the detail modal anchored to the top while episode sections expand */
+@media(max-width:700px){
+  #detailModal:has(.detail-card){
+    display:grid;place-items:start center;align-content:start;
+    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+    overflow-y:auto;overflow-x:hidden;
+  }
+  #detailModal:has(.detail-card)>.detail-card{
+    align-self:start;justify-self:center;margin:0 auto;
+    max-height:calc(100dvh - max(10px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom)));
+  }
+}
