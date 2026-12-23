@@ -521,3 +521,35 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
 @media(max-width:700px){
   #detailModal:has(>.detail-card)>.detail-card{width:100%!important;border-radius:18px!important}
 }
+
+
+/* Mobile detail modal: fixed viewport size; scroll only the inner content */
+@media(max-width:700px){
+  #detailModal:has(>.detail-card){
+    position:fixed!important;inset:0!important;
+    display:grid!important;place-items:center!important;
+    padding:0!important;margin:0!important;
+    overflow:hidden!important;
+  }
+  #detailModal:has(>.detail-card)>.detail-card{
+    position:relative!important;box-sizing:border-box!important;
+    display:block!important;flex:none!important;
+    width:90vw!important;height:85vh!important;height:85dvh!important;
+    min-width:0!important;min-height:0!important;
+    max-width:90vw!important;max-height:85vh!important;max-height:85dvh!important;
+    margin:0!important;padding:0!important;transform:none!important;
+    overflow:hidden!important;border-radius:18px!important;
+  }
+  #detailModal:has(>.detail-card)>.detail-card>.close{
+    position:absolute!important;top:8px!important;right:10px!important;
+    z-index:50!important;
+  }
+  #detailModal:has(>.detail-card) #detailContent{
+    display:block!important;box-sizing:border-box!important;
+    width:100%!important;height:100%!important;
+    min-height:0!important;max-height:100%!important;
+    overflow-x:hidden!important;overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+}
