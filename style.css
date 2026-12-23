@@ -746,3 +746,55 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
   .season-counts li.season-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)!important;gap:7px 6px!important}
   .season-counts li.season-row>.season-preview-btn{font-size:9px;padding:6px 5px}
 }
+
+
+/* Match the detail dialog geometry exactly: 90vw x 85dvh, shifted down 2vh. */
+#editModal{
+  position:fixed!important;
+  inset:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  padding:0!important;
+  overflow:hidden!important;
+}
+#editModal.hidden{display:none!important}
+#editModal>.modal-card{
+  box-sizing:border-box!important;
+  width:90vw!important;
+  max-width:90vw!important;
+  height:85dvh!important;
+  max-height:85dvh!important;
+  min-height:85dvh!important;
+  margin:0!important;
+  align-self:center!important;
+  transform:translateY(2vh)!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  border-radius:18px!important;
+  padding:24px clamp(18px,3vw,30px)!important;
+  position:relative!important;
+}
+#editModal .modal-card>.close{
+  position:sticky!important;
+  top:0!important;
+  right:auto!important;
+  float:right!important;
+  margin:-8px -8px -42px 0!important;
+  z-index:40!important;
+}
+#editModal .modal-card>h2{padding-right:52px!important}
+@media(max-width:700px){
+  #editModal{padding:0!important}
+  #editModal>.modal-card{
+    width:90vw!important;
+    max-width:90vw!important;
+    height:85dvh!important;
+    max-height:85dvh!important;
+    min-height:85dvh!important;
+    padding:24px 16px!important;
+    transform:translateY(2vh)!important;
+  }
+  #editModal .modal-card>.close{top:0!important;margin:-8px -6px -42px 0!important}
+}
