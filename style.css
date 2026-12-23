@@ -458,3 +458,28 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
   font-size:29px;line-height:1;box-shadow:0 4px 18px #0009;
   cursor:pointer;pointer-events:auto;
 }
+
+
+/* Detail modal geometry aligned with the stable main CineMate version */
+#detailModal{
+  position:fixed;inset:0;display:grid;place-items:center;
+  padding:20px;overflow-y:auto;overflow-x:hidden;
+}
+#detailModal .detail-card{
+  display:block;flex:none;
+  width:min(850px,100%);max-height:90vh;max-height:90dvh;
+  min-height:0;overflow:auto;position:relative;
+  background:#0e1928;color:#edf6ff;
+  border:1px solid #35516f;border-radius:16px;
+}
+#detailModal .detail-card>.close{position:absolute;top:15px;right:20px;z-index:2}
+#detailModal #detailContent{display:block;min-height:0;overflow:visible}
+@media(max-width:700px){
+  #detailModal{display:grid;place-items:center;align-items:center;padding:10px;overflow-y:auto}
+  #detailModal .detail-card{
+    display:block;width:100%;max-height:94vh;max-height:94dvh;
+    margin:auto;border-radius:18px;overflow:auto;
+  }
+  #detailModal .detail-card>.close{top:8px;right:10px}
+  #detailModal #detailContent{display:block;overflow:visible}
+}
