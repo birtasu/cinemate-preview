@@ -903,3 +903,6 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
     font-size:11px;
   }
 }
+
+/* Gemini API settings */
+.gemini-settings-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 16px}.gemini-settings-row .hint{flex:1;min-width:180px;margin:0;font-size:11px;line-height:1.45}.gemini-settings-row button{min-height:40px}
