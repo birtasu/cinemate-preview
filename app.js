@@ -37,8 +37,7 @@ async function loadSupabaseData(){
   }else{
    // First Google sign-in: preserve the existing Gist as the migration source when configured.
    if(state.settings.ghToken&&state.settings.gistId)await pullCloud();
-   await syncSupabaseData();
-   toast("Початкові дані перенесено до особистої хмари");
+   if(await syncSupabaseData())toast("Початкові дані перенесено до особистої хмари");
   }
  }catch(e){toast("Помилка Supabase: "+(e.message||"не вдалося завантажити дані"))}
 }
@@ -54,7 +53,7 @@ async function syncSupabaseData(){
   localStorage.setItem("cinemate-last-sync",new Date().toISOString());
   toast("Синхронізовано з особистою хмарою");
  })();
- try{await supabaseSyncPromise}catch(e){toast("Помилка хмарної синхронізації: "+(e.message||"невідома помилка"))}
+ try{await supabaseSyncPromise;return true}catch(e){toast("Помилка хмарної синхронізації: "+(e.message||"невідома помилка"));return false}
  finally{supabaseSyncPromise=null}
 }
 async function initSupabase(){
@@ -334,4 +333,4 @@ $("#goalYear")?.addEventListener("change",renderYearGoals);
 $("#saveGoals")?.addEventListener("click",()=>{state.settings.yearlyGoal={movie:Math.max(1,Number($("#movieGoal").value||30)),tv:Math.max(1,Number($("#tvGoal").value||10))};localStorage.setItem("cinemate-settings",JSON.stringify(state.settings));scheduleSync();renderYearGoals();toast("Кіноцілі збережено")});
 $("#enableNotifications")?.addEventListener("click",async()=>{if(!("Notification" in window)){toast("Цей браузер не підтримує сповіщення");return}const permission=await Notification.requestPermission();toast(permission==="granted"?"Сповіщення увімкнено":"Дозвіл на сповіщення не надано")});
 $("#addRewatch")?.addEventListener("click",()=>{const form=$("#editForm"),it=itemFor(Number(form.dataset.id),form.dataset.type);if(!it)return;const date=prompt("Дата повторного перегляду (РРРР-ММ-ДД)",new Date().toISOString().slice(0,10));if(!date)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){toast("Вкажи дату у форматі РРРР-ММ-ДД");return}const raw=prompt("Оцінка за повторний перегляд (1–10), необов’язково","");let rating=null;if(raw!==null&&raw.trim()){rating=Number(raw);if(!Number.isInteger(rating)||rating<1||rating>10){toast("Оцінка має бути від 1 до 10");return}}it.rewatches=Array.isArray(it.rewatches)?it.rewatches:[];it.rewatches.push({date,rating});it.rewatches.sort((a,b)=>a.date.localeCompare(b.date));$("#rewatchList").innerHTML=it.rewatches.map(r=>`<div class="rewatch-entry">${formatDate(r.date)}${r.rating?` · ${r.rating}/10`:""}</div>`).join("");saveLocal();toast("Повторний перегляд додано")});
-(async()=>{await loadLocal();await initSupabase();render();renderCollections();renderCalendar();await loadGenres();if(!supabaseSession&&state.settings.ghToken&&state.settings.gistId)await pullCloud();await loadMissingTvStatuses();render();renderCollections();if(state.settings.tmdbKey){await checkNewEpisodes(false);setInterval(()=>{if(document.visibilityState==="visible")checkNewEpisodes(false)},6*60*60*1000)}if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{})})();
+(async()=>{await loadLocal();try{await initSupabase()}catch(e){toast("Supabase тимчасово недоступний: "+(e.message||"помилка авторизації"))}render();renderCollections();renderCalendar();await loadGenres();if(!supabaseSession&&state.settings.ghToken&&state.settings.gistId)await pullCloud();await loadMissingTvStatuses();render();renderCollections();if(state.settings.tmdbKey){await checkNewEpisodes(false);setInterval(()=>{if(document.visibilityState==="visible")checkNewEpisodes(false)},6*60*60*1000)}if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{})})();
