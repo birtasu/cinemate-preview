@@ -553,3 +553,9 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
     -webkit-overflow-scrolling:touch!important;
   }
 }
+
+
+/* Keep the detail modal hidden on initial page load */
+#detailModal:has(>.detail-card).hidden{
+  display:none!important;
+}
