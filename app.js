@@ -112,7 +112,7 @@ async function loadRecommendationTvStatuses(items){
  }
  unique.forEach(x=>{if(!x.showStatus&&!x.status&&state.tvStatusCache?.[x.id])x.showStatus=state.tvStatusCache[x.id]});
 }
-function renderRecommendations(filter=state.recFilter||"all"){
+async function renderRecommendations(filter=state.recFilter||"all"){
  state.recFilter=filter;document.querySelectorAll(".rec-tab").forEach(b=>b.classList.toggle("active",b.dataset.rec===filter));
  const excluded=new Set((state.settings.excludedGenres||[]).map(Number));
  const arr=state.recommendations.filter(x=>(filter==="all"||x.media_type===filter)&&!(x.genre_ids||[]).some(id=>excluded.has(id)));
