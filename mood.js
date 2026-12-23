@@ -16,7 +16,7 @@
  async function analyze(meta,type,keywords,modelsOverride){const key=localStorage.getItem("cinemate-settings");let settings={};try{settings=JSON.parse(key||"{}")}catch{}const apiKey=settings.geminiKey;if(!apiKey)return{scores:heuristic(meta,keywords),source:"Оцінка TMDB",note:"Орієнтовна оцінка за жанрами, ключовими словами й описом TMDB. Додай Gemini API Key у налаштуваннях для AI-аналізу."};let models;try{models=modelsOverride||await modelList(apiKey)}catch(e){return{scores:heuristic(meta,keywords),source:"TMDB · резерв",note:"Не вдалося перевірити Gemini ("+e.message+"). Показано орієнтовну оцінку за даними TMDB."}}if(!models.length)return{scores:heuristic(meta,keywords),source:"TMDB · резерв",note:"Для цього ключа не знайдено доступних безкоштовних Flash-моделей. Показано орієнтовну оцінку за даними TMDB."};models=prioritize(models);let last;for(const m of models){try{const scores=await generate(apiKey,m,prompt(meta,type,keywords));localStorage.setItem("cinemate-gemini-model",m.name);return{scores,source:"Gemini · "+m.name.replace(/^models\//,""),note:"AI-оцінка за описом, жанрами й ключовими словами TMDB. Це орієнтовна інтерпретація, а не експертний рейтинг."}}catch(e){last=e;if(![400,403,404,429,500,502,503].includes(e.status))throw e}}return{scores:heuristic(meta,keywords),source:"TMDB · резерв",note:"Gemini тимчасово недоступний ("+(last?.message||"ліміт запитів") +"). Показано орієнтовну оцінку за даними TMDB."}}
  async function test(key){let models=await modelList(key);if(!models.length)throw Error("Не знайдено доступних безкоштовних Flash-моделей для генерації");models=prioritize(models);const sample={title:"CineMate API test",overview:"A quiet family comedy with emotional moments.",genres:[{name:"Comedy"},{name:"Drama"}]};let last;for(const m of models){try{await generate(key,m,"Return these exact values as JSON: tension 10, fear 0, comedy 70, emotion 40, dynamics 20, romance 10, gloom 5. Use the required schema.");localStorage.setItem("cinemate-gemini-model",m.name);return{model:m.name.replace(/^models\//,"")}}catch(e){last=e;if(![400,403,404,429,500,502,503].includes(e.status))throw e}}throw Error(last?.message||"Не вдалося виконати тестовий запит")}
  window.CineMateGemini={test};
- const queue=[],queued=new Set(),inflight=new Map();let queueRunning=false,queueDone=0,queueTotal=0,queueError="";
+ const inflight=new Map();
  function readCache(){try{return JSON.parse(localStorage.getItem("cinemate-mood-cache")||"{}")}catch{return{}}}
  function writeResult(key,result){const saved=readCache();saved[key]={savedAt:Date.now(),result};const entries=Object.entries(saved).sort((a,b)=>(b[1]?.savedAt||0)-(a[1]?.savedAt||0)).slice(0,1000);try{localStorage.setItem("cinemate-mood-cache",JSON.stringify(Object.fromEntries(entries)))}catch{}cache.set(key,result);let settings={};try{settings=JSON.parse(localStorage.getItem("cinemate-settings")||"{}")}catch{}if(settings.ghToken&&typeof scheduleSync==="function")scheduleSync()}
  function findCached(id,type){const a=type+":"+id+":gemini",b=type+":"+id+":tmdb";return cache.has(a)?cache.get(a):cache.has(b)?cache.get(b):null}
@@ -25,52 +25,35 @@
   const task=(async()=>{const [meta,kw]=await Promise.all([tmdb("/"+type+"/"+id),tmdb(type==="tv"?"/tv/"+id+"/keywords":"/movie/"+id+"/keywords")]);const result=await analyze(meta,type,kw.keywords||kw.results||[]);if(result.source.startsWith("Gemini"))writeResult(key,result);return result})();
   inflight.set(key,task);try{return await task}finally{inflight.delete(key)}
  }
- function updateQueueStatus(){
-  const el=document.querySelector("#moodQueueStatus");if(!el)return;
-  const remaining=queue.length+(queueRunning?1:0);
-  el.textContent=queueError?"Черга призупинена: "+queueError:remaining?"Аналіз рекомендацій: "+queueDone+" готово · "+remaining+" у черзі":"Аналіз рекомендацій завершено · "+queueDone+" готово";
- }
- async function runQueue(){
-  if(queueRunning)return;const settings=JSON.parse(localStorage.getItem("cinemate-settings")||"{}");if(!settings.geminiKey){updateQueueStatus();return}
-  queueRunning=true;queueError="";updateQueueStatus();
-  let models;try{models=prioritize(await modelList(settings.geminiKey))}catch(e){queueError=e.message;queueRunning=false;updateQueueStatus();return}
-  if(!models.length){queueError="не знайдено доступних Flash-моделей";queueRunning=false;updateQueueStatus();return}
-  while(queue.length){
-   const item=queue.shift(),key=item.type+":"+item.id+":gemini";queued.delete(key);
-   if(cache.has(key)){queueDone++;updateQueueStatus();continue}
-   const task=(async()=>{const [meta,kw]=await Promise.all([tmdb("/"+item.type+"/"+item.id),tmdb(item.type==="tv"?"/tv/"+item.id+"/keywords":"/movie/"+item.id+"/keywords")]);return analyze(meta,item.type,kw.keywords||kw.results||[],models)})();
-   inflight.set(key,task);
-   try{
-    const result=await task;
-    if(result.source.startsWith("Gemini"))writeResult(key,result);
-    queueDone++;
-    if(window.__cinemateMoodActive===key){const panel=document.querySelector("#detailContent .mood-panel");if(panel)panel.outerHTML=render(result.scores,result.source,result.note)}
-   }catch(e){queueError=e.message;queue.unshift(item);queued.add(key);break}
-   finally{inflight.delete(key)}
-   updateQueueStatus();
-  }
-  queueRunning=false;updateQueueStatus();
- }
- function enqueue(items){
-  const settings=JSON.parse(localStorage.getItem("cinemate-settings")||"{}");if(!settings.geminiKey)return;
-  const unique=new Map((items||[]).filter(x=>x&&x.id&&["movie","tv"].includes(x.media_type||x.type)).map(x=>[(x.media_type||x.type)+":"+x.id,{id:Number(x.id),type:x.media_type||x.type}]));
-  for(const item of unique.values()){const key=item.type+":"+item.id+":gemini";if(cache.has(key)||queued.has(key)||inflight.has(key))continue;queue.push(item);queued.add(key);queueTotal++}
-  updateQueueStatus();if(queue.length)runQueue();
- }
  function exportCache(){const saved=readCache(),out={};for(const [key,value] of Object.entries(saved)){if(value?.savedAt>Date.now()-30*86400000&&value.result?.source?.startsWith("Gemini"))out[key]=value}return out}
  function importCache(remote){if(!remote||typeof remote!=="object")return;const saved=readCache();for(const [key,value] of Object.entries(remote)){if(!/^((movie)|(tv)):\d+:gemini$/.test(key)||!value?.result?.source?.startsWith("Gemini")||!value.savedAt)continue;if(!saved[key]||Number(value.savedAt)>Number(saved[key].savedAt||0))saved[key]=value}try{localStorage.setItem("cinemate-mood-cache",JSON.stringify(saved))}catch{}Object.entries(saved).forEach(([k,v])=>{if(v?.savedAt>Date.now()-30*86400000)cache.set(k,v.result)})}
- window.CineMateMood={enqueue,exportCache,importCache,findCached:(id,type)=>findCached(id,type),status:updateQueueStatus};
+ window.CineMateMood={exportCache,importCache,findCached:(id,type)=>findCached(id,type)};
  const original=showDetails;
  showDetails=async function(id,type){
   window.__cinemateMoodActive=type+":"+id+":gemini";await original(id,type);
   const root=document.querySelector("#detailContent"),more=root&&root.querySelector(".detail-more");if(!root||!more)return;
-  more.insertAdjacentHTML("beforebegin",'<section class="mood-panel mood-loading"><div class="mood-heading"><div><p class="mood-eyebrow">CINEMATE · MOOD PROFILE</p><h3>Атмосфера та настрій</h3></div></div><p>Аналізуємо атмосферу…</p></section>');
   const cached=findCached(id,type);
-  if(cached){const panel=root.querySelector(".mood-panel");if(panel)panel.outerHTML=render(cached.scores,cached.source,cached.note);return}
+  if(cached){more.insertAdjacentHTML("beforebegin",render(cached.scores,cached.source,cached.note));return}
   const settings=JSON.parse(localStorage.getItem("cinemate-settings")||"{}");
-  if(settings.geminiKey){enqueue([{id,type}]);const panel=root.querySelector(".mood-panel");if(panel)panel.innerHTML='<div class="mood-heading"><h3>Атмосфера та настрій</h3><span class="mood-source">Gemini</span></div><p>Очікує аналізу. Він виконується у фоновій черзі.</p>';return}
-  try{const result=await analyzeItem(id,type);const panel=root.querySelector(".mood-panel");if(panel)panel.outerHTML=render(result.scores,result.source,result.note)}catch(e){const panel=root.querySelector(".mood-panel");if(panel)panel.innerHTML='<h3>Атмосфера та настрій</h3><p class="mood-note">Не вдалося сформувати оцінку: '+String(e.message||"невідома помилка").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</p>'}
+  const action=settings.geminiKey
+   ?'<button type="button" class="mood-analyze-btn" data-mood-analyze="'+Number(id)+'" data-mood-type="'+type+'">Проаналізувати</button><p class="mood-note">Аналіз ще не виконувався. Натисни кнопку, щоб отримати оцінки атмосфери й настрою.</p>'
+   :'<p class="mood-note">Щоб проаналізувати цей твір, спочатку додай Gemini API Key у налаштуваннях.</p>';
+  more.insertAdjacentHTML("beforebegin",'<section class="mood-panel mood-pending"><div class="mood-heading"><div><p class="mood-eyebrow">CINEMATE · MOOD PROFILE</p><h3>Атмосфера та настрій</h3></div><span class="mood-source">Gemini AI</span></div>'+action+'</section>');
  };
- const css='.mood-panel{margin:18px 0 20px;padding:20px 22px;border:1px solid rgba(255,255,255,.09);border-radius:18px;background:linear-gradient(145deg,rgba(27,35,52,.92),rgba(17,23,36,.88));box-shadow:0 12px 32px rgba(0,0,0,.16)}.mood-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}.mood-eyebrow{margin:0 0 5px;color:#8da9d1;font-size:9px;font-weight:800;letter-spacing:.16em}.mood-heading h3{margin:0;font-size:18px;color:#f3f5fa}.mood-source{font-size:10px;color:#aebbd0;white-space:nowrap}.mood-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px 24px}.mood-row{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;align-items:center}.mood-label{display:flex;align-items:center;gap:8px;color:#e4e9f2;font-size:12px;font-weight:650;min-width:0}.mood-icon{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:rgba(255,255,255,.07);color:#b8c9e5;font-size:14px}.mood-level{font-size:10px;color:#aebbd0;text-align:right;white-space:nowrap}.mood-track{grid-column:1/-1;height:7px;border-radius:20px;background:rgba(255,255,255,.09);overflow:hidden}.mood-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#5678a8,#a7c5ef);box-shadow:0 0 12px rgba(115,160,220,.24)}.mood-fear .mood-track i,.mood-gloom .mood-track i{background:linear-gradient(90deg,#655c91,#b2a2dc)}.mood-comedy .mood-track i,.mood-romance .mood-track i{background:linear-gradient(90deg,#9b7590,#e4b3cf)}.mood-emotion .mood-track i{background:linear-gradient(90deg,#9b6e80,#e5a7b7)}.mood-dynamics .mood-track i{background:linear-gradient(90deg,#8c7653,#e4c38a)}.mood-note{margin:17px 0 0;color:#8e9bb0;font-size:10px;line-height:1.5}.mood-loading{color:#aebbd0;font-size:12px}@media(max-width:600px){.mood-panel{padding:16px 14px;margin:14px 0 18px}.mood-grid{grid-template-columns:1fr;gap:12px}.mood-heading h3{font-size:16px}}';
+ document.addEventListener("click",async e=>{
+  const button=e.target.closest("[data-mood-analyze]");if(!button)return;
+  const id=Number(button.dataset.moodAnalyze),type=button.dataset.moodType,key=type+":"+id+":gemini";
+  const panel=button.closest(".mood-panel");if(!panel)return;
+  if(!localStorage.getItem("cinemate-settings")||!JSON.parse(localStorage.getItem("cinemate-settings")||"{}").geminiKey){panel.querySelector(".mood-note").textContent="Додай Gemini API Key у налаштуваннях.";return}
+  button.disabled=true;button.textContent="Аналізую…";
+  const note=panel.querySelector(".mood-note");if(note)note.textContent="Отримую дані TMDB та формую оцінки. Це може зайняти кілька секунд.";
+  try{
+   const result=await analyzeItem(id,type);
+   if(window.__cinemateMoodActive===key&&panel.isConnected)panel.outerHTML=render(result.scores,result.source,result.note);
+  }catch(err){
+   if(panel.isConnected){button.disabled=false;button.textContent="Повторити аналіз";if(note)note.textContent="Не вдалося виконати аналіз: "+String(err.message||"невідома помилка");}
+  }
+ });
+ const css='.mood-panel{margin:18px 0 20px;padding:20px 22px;border:1px solid rgba(255,255,255,.09);border-radius:18px;background:linear-gradient(145deg,rgba(27,35,52,.92),rgba(17,23,36,.88));box-shadow:0 12px 32px rgba(0,0,0,.16)}.mood-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}.mood-eyebrow{margin:0 0 5px;color:#8da9d1;font-size:9px;font-weight:800;letter-spacing:.16em}.mood-heading h3{margin:0;font-size:18px;color:#f3f5fa}.mood-source{font-size:10px;color:#aebbd0;white-space:nowrap}.mood-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px 24px}.mood-row{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;align-items:center}.mood-label{display:flex;align-items:center;gap:8px;color:#e4e9f2;font-size:12px;font-weight:650;min-width:0}.mood-icon{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:rgba(255,255,255,.07);color:#b8c9e5;font-size:14px}.mood-level{font-size:10px;color:#aebbd0;text-align:right;white-space:nowrap}.mood-track{grid-column:1/-1;height:7px;border-radius:20px;background:rgba(255,255,255,.09);overflow:hidden}.mood-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#5678a8,#a7c5ef);box-shadow:0 0 12px rgba(115,160,220,.24)}.mood-fear .mood-track i,.mood-gloom .mood-track i{background:linear-gradient(90deg,#655c91,#b2a2dc)}.mood-comedy .mood-track i,.mood-romance .mood-track i{background:linear-gradient(90deg,#9b7590,#e4b3cf)}.mood-emotion .mood-track i{background:linear-gradient(90deg,#9b6e80,#e5a7b7)}.mood-dynamics .mood-track i{background:linear-gradient(90deg,#8c7653,#e4c38a)}.mood-note{margin:17px 0 0;color:#8e9bb0;font-size:10px;line-height:1.5}.mood-loading{color:#aebbd0;font-size:12px}.mood-analyze-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border:1px solid rgba(139,210,255,.45);border-radius:11px;background:linear-gradient(135deg,#315b83,#244363);color:#f3f8ff;font-weight:750;font-size:13px;cursor:pointer}.mood-analyze-btn:disabled{opacity:.65;cursor:wait}.mood-pending .mood-note{margin:12px 0 0}@media(max-width:600px){.mood-panel{padding:16px 14px;margin:14px 0 18px}.mood-grid{grid-template-columns:1fr;gap:12px}.mood-heading h3{font-size:16px}}';
  const style=document.createElement("style");style.textContent=css;document.head.appendChild(style);
 })();
