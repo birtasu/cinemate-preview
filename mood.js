@@ -18,7 +18,7 @@
  window.CineMateGemini={test};
  const queue=[],queued=new Set(),inflight=new Map();let queueRunning=false,queueDone=0,queueTotal=0,queueError="";
  function readCache(){try{return JSON.parse(localStorage.getItem("cinemate-mood-cache")||"{}")}catch{return{}}}
- function writeResult(key,result){const saved=readCache();saved[key]={savedAt:Date.now(),result};const entries=Object.entries(saved).sort((a,b)=>(b[1]?.savedAt||0)-(a[1]?.savedAt||0)).slice(0,1000);try{localStorage.setItem("cinemate-mood-cache",JSON.stringify(Object.fromEntries(entries)))}catch{}cache.set(key,result);if(typeof scheduleSync==="function")scheduleSync()}
+ function writeResult(key,result){const saved=readCache();saved[key]={savedAt:Date.now(),result};const entries=Object.entries(saved).sort((a,b)=>(b[1]?.savedAt||0)-(a[1]?.savedAt||0)).slice(0,1000);try{localStorage.setItem("cinemate-mood-cache",JSON.stringify(Object.fromEntries(entries)))}catch{}cache.set(key,result);let settings={};try{settings=JSON.parse(localStorage.getItem("cinemate-settings")||"{}")}catch{}if(settings.ghToken&&typeof scheduleSync==="function")scheduleSync()}
  function findCached(id,type){const a=type+":"+id+":gemini",b=type+":"+id+":tmdb";return cache.has(a)?cache.get(a):cache.has(b)?cache.get(b):null}
  async function analyzeItem(id,type){
   const key=type+":"+id+":gemini";if(cache.has(key))return cache.get(key);if(inflight.has(key))return inflight.get(key);
@@ -38,13 +38,15 @@
   while(queue.length){
    const item=queue.shift(),key=item.type+":"+item.id+":gemini";queued.delete(key);
    if(cache.has(key)){queueDone++;updateQueueStatus();continue}
+   const task=(async()=>{const [meta,kw]=await Promise.all([tmdb("/"+item.type+"/"+item.id),tmdb(item.type==="tv"?"/tv/"+item.id+"/keywords":"/movie/"+item.id+"/keywords")]);return analyze(meta,item.type,kw.keywords||kw.results||[],models)})();
+   inflight.set(key,task);
    try{
-    const [meta,kw]=await Promise.all([tmdb("/"+item.type+"/"+item.id),tmdb(item.type==="tv"?"/tv/"+item.id+"/keywords":"/movie/"+item.id+"/keywords")]);
-    const result=await analyze(meta,item.type,kw.keywords||kw.results||[],models);
+    const result=await task;
     if(result.source.startsWith("Gemini"))writeResult(key,result);
     queueDone++;
     if(window.__cinemateMoodActive===key){const panel=document.querySelector("#detailContent .mood-panel");if(panel)panel.outerHTML=render(result.scores,result.source,result.note)}
    }catch(e){queueError=e.message;queue.unshift(item);queued.add(key);break}
+   finally{inflight.delete(key)}
    updateQueueStatus();
   }
   queueRunning=false;updateQueueStatus();
