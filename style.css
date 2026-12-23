@@ -624,3 +624,60 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
  .season-row{align-items:flex-start}
  #editModal .modal-card>.close{top:10px;right:12px;width:42px;height:42px}
 }
+
+
+/* Season rows: fixed three-column alignment for title, episode count and preview */
+.season-counts li.season-row{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) auto auto;
+ align-items:center!important;
+ justify-content:initial!important;
+ gap:8px 12px!important;
+}
+.season-counts li.season-row>span{
+ grid-column:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.season-counts li.season-row>b{
+ grid-column:2;justify-self:center;white-space:nowrap;text-align:center;
+}
+.season-counts li.season-row>.season-preview-btn{
+ grid-column:3;justify-self:end;white-space:nowrap;min-width:max-content;
+}
+.season-counts li.season-row>.season-video-slot{
+ grid-column:1/-1;width:100%;min-width:0;
+}
+@media(max-width:420px){
+ .season-counts li.season-row{gap:7px;padding:9px 8px;grid-template-columns:minmax(0,1fr) auto auto}
+ .season-counts li.season-row>span{font-size:12px}
+ .season-counts li.season-row>b{font-size:11px}
+ .season-counts li.season-row>.season-preview-btn{font-size:10px;padding:6px 7px}
+}
+
+/* My record dialog uses the same outer geometry as the title detail dialog */
+#editModal{
+ position:fixed!important;inset:0!important;display:flex!important;
+ flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+ box-sizing:border-box!important;
+ padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))!important;
+ overflow:hidden!important;
+}
+#editModal>.modal-card{
+ width:min(850px,100%)!important;
+ max-height:calc(100dvh - max(10px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)))!important;
+ min-height:0!important;height:auto!important;margin:0 auto!important;
+ align-self:center!important;transform:none!important;
+ overflow-x:hidden!important;overflow-y:auto!important;
+ overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+ border-radius:18px!important;
+ padding:24px clamp(18px,3vw,30px)!important;
+}
+#editModal .modal-card>.close{position:sticky;float:right;top:0;right:auto;margin:-8px -8px -42px 0;z-index:40}
+#editModal .modal-card>h2{padding-right:52px}
+@media(max-width:700px){
+ #editModal{padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))!important}
+ #editModal>.modal-card{
+  width:100%!important;max-height:calc(100dvh - max(10px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)))!important;
+  padding:24px 16px calc(20px + env(safe-area-inset-bottom))!important;
+ }
+ #editModal .modal-card>.close{top:0;margin:-8px -6px -42px 0}
+}
