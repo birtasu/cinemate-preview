@@ -128,7 +128,7 @@ async function renderRecommendations(filter=state.recFilter||"all"){
  await loadRecommendationTvStatuses(visible);
  if(filter!==state.recFilter)return;
  $("#recSections").innerHTML=sections.map(([title,sub,list])=>{const items=list.filter(x=>{const k=x.media_type+":"+x.id;if(used.has(k))return false;used.add(k);return true});return items.length?`<section class="rec-shelf"><div class="rec-shelf-head"><h3>${title}</h3><p>${sub}</p></div><div class="movie-grid">${items.map(recommendationCard).join("")}</div></section>`:""}).join("")||'<div class="empty"><b>Поки немає рекомендацій</b>Додай оцінки переглянутим фільмам і серіалам або спробуй інший фільтр.</div>';
- renderRecommendationTabs();renderGenrePreferences();window.CineMateMood?.enqueue?.(visible);
+ renderRecommendationTabs();renderGenrePreferences();
 }
 async function loadCharts(){const targets=[["trendingMovies","/trending/movie/day","movie"],["trendingTv","/trending/tv/day","tv"],["topMovies","/movie/top_rated","movie"],["topTv","/tv/top_rated","tv"]];for(const [id] of targets)$("#"+id).innerHTML='<div class="empty">Завантажую…</div>';try{await Promise.all(targets.map(async([id,path,type])=>{const d=await tmdb(path+"?page=1");const list=(d.results||[]).map(x=>({...x,media_type:type}));$("#"+id).innerHTML=list.length?list.slice(0,12).map(x=>card(x)).join(""):'<div class="empty">Немає даних.</div>'}))}catch(e){for(const [id] of targets)$("#"+id).innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 function chooseTrailer(videos){
