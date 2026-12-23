@@ -75,7 +75,7 @@
   const root=document.querySelector("#detailContent"),more=root&&root.querySelector(".detail-more");if(!root||!more)return;
   const cached=findCached(id,type);
   if(cached&&Object.prototype.hasOwnProperty.call(cached,"personalFit")){more.insertAdjacentHTML("beforebegin",render(cached.scores,cached.source,cached.note,cached.personalFit));return}
-  if(cached){more.insertAdjacentHTML("beforebegin",render(cached.scores,cached.source,cached.note,null)+'<div class="mood-refresh-wrap"><button type="button" class="mood-analyze-btn" data-mood-analyze="'+Number(id)+'" data-mood-type="'+type+'" data-mood-force="1">Додати персональний прогноз</button></div>');return}
+  if(cached){const oldHtml=render(cached.scores,cached.source,cached.note,null);const refreshButton='<div class="mood-refresh-wrap"><button type="button" class="mood-analyze-btn" data-mood-analyze="'+Number(id)+'" data-mood-type="'+type+'" data-mood-force="1">Додати персональний прогноз</button></div>';more.insertAdjacentHTML("beforebegin",oldHtml.replace('</section><section class="fit-panel"',refreshButton+'</section><section class="fit-panel"'));return}
   const settings=JSON.parse(localStorage.getItem("cinemate-settings")||"{}");
   const action=settings.geminiKey
    ?'<button type="button" class="mood-analyze-btn" data-mood-analyze="'+Number(id)+'" data-mood-type="'+type+'">Проаналізувати</button><p class="mood-note">Аналіз ще не виконувався. Натисни кнопку, щоб отримати оцінки атмосфери й настрою.</p>'
