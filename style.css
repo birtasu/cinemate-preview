@@ -414,3 +414,27 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
   .detail-more>summary small{font-size:10px}
   .detail-more .detail-extra{padding:12px 14px 16px}
 }
+
+
+/* Hard-center the title detail dialog independently from other mobile sheets */
+#detailModal:has(.detail-card){
+  position:fixed;inset:0;display:grid;place-items:center;align-content:center;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  overflow:hidden;
+}
+#detailModal:has(.detail-card)>.detail-card{
+  width:min(850px,100%);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  min-height:0;margin:auto;align-self:center;justify-self:center;
+  border-radius:18px;overflow-x:hidden;overflow-y:auto;
+}
+@media(max-width:700px){
+  #detailModal:has(.detail-card){
+    display:grid;place-items:center;align-content:center;
+    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+    overflow:hidden;
+  }
+  #detailModal:has(.detail-card)>.detail-card{
+    width:100%;max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    margin:auto;align-self:center;justify-self:center;border-radius:18px;
+  }
+}
