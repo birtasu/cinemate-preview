@@ -798,3 +798,58 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
   }
   #editModal .modal-card>.close{top:0!important;margin:-8px -6px -42px 0!important}
 }
+
+
+/* Mobile card actions: consistent, compact button groups on narrow screens. */
+@media(max-width:700px){
+  .movie-card .card-actions{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch;
+    gap:6px;
+    margin-top:10px;
+  }
+  .movie-card .card-actions>.small-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    min-width:0;
+    min-height:40px;
+    padding:7px 5px;
+    text-align:center;
+    white-space:normal;
+    line-height:1.2;
+    overflow-wrap:anywhere;
+    font-size:10px;
+  }
+  .movie-card .card-actions>.small-btn:only-child{
+    grid-column:1/-1;
+  }
+  .movie-card .rec-feedback{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;
+    margin-top:7px;
+  }
+  .movie-card .rec-feedback>.small-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    min-width:0;
+    min-height:40px;
+    padding:7px 4px;
+    text-align:center;
+    white-space:normal;
+    line-height:1.2;
+    overflow-wrap:anywhere;
+    font-size:10px;
+  }
+}
+@media(max-width:380px){
+  .movie-card .card-actions,
+  .movie-card .rec-feedback{gap:5px}
+  .movie-card .card-actions>.small-btn,
+  .movie-card .rec-feedback>.small-btn{font-size:9px;padding:7px 3px}
+}
