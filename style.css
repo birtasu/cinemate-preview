@@ -597,3 +597,30 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
 @media(max-width:700px){
   .topbar nav .settings-nav{flex:0 0 48px;min-width:48px;width:48px;height:50px;padding:7px;font-size:20px}
 }
+
+
+/* Trailer players, season overview lookup and visible edit-modal close control */
+.detail-video,.season-video-player{margin:16px 20px 20px;padding:12px;border:1px solid rgba(139,210,255,.25);border-radius:14px;background:rgba(8,20,34,.82)}
+.detail-video iframe,.season-video-player iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000}
+.season-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.season-preview-btn{flex:0 0 auto}
+.season-video-slot{flex:1 0 100%;min-width:0}
+.season-video-player{margin:8px 0 4px;padding:10px}
+.season-video-player p{margin:0 0 8px;color:#b9dfff;font-size:12px}
+.season-search-link{display:inline-flex;margin:6px 0 2px}
+.trailer-search{display:inline-flex;align-items:center;text-decoration:none}
+#editModal .modal-card{position:relative}
+#editModal .modal-card>.close{
+ position:absolute;top:10px;right:10px;z-index:40;
+ display:grid;place-items:center;visibility:visible;opacity:1;
+ width:42px;height:42px;margin:0;padding:0;
+ border:1px solid rgba(139,210,255,.6);border-radius:50%;
+ background:#14263c;color:#eaf6ff;font-size:29px;line-height:1;
+ box-shadow:0 4px 18px #0008;cursor:pointer;
+}
+#editModal .modal-card>h2{padding-right:48px}
+@media(max-width:700px){
+ .detail-video{margin:12px 12px 16px;padding:9px}
+ .season-row{align-items:flex-start}
+ #editModal .modal-card>.close{top:10px;right:12px;width:42px;height:42px}
+}
