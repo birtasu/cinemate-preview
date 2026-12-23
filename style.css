@@ -912,3 +912,5 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
 
 /* Reliable touch selection for calendar cells */
 #calendarGrid .calendar-day{appearance:none;-webkit-appearance:none;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}#calendarGrid .calendar-day>*{pointer-events:none}#calendarGrid .calendar-day:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}#calendarGrid .calendar-day.selected{border-color:#a78bfa;box-shadow:0 0 0 2px #a78bfa55}
+
+.auth-nav{border:1px solid #51404a;color:#f0b5ba}.auth-nav.authenticated{color:#9ed9b0;border-color:#365c46}.auth-nav:hover{border-color:var(--red)}
