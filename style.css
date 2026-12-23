@@ -582,3 +582,24 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
     order:2!important;
   }
 }
+
+
+/* Mobile header: reserve a dedicated grid cell for the settings button */
+@media(max-width:700px){
+  .topbar{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) 40px!important;
+    align-items:center!important;
+    justify-content:initial!important;
+    column-gap:12px!important;
+  }
+  .topbar>.brand{grid-column:1!important;grid-row:1!important;min-width:0!important;}
+  .topbar>#settingsBtn{
+    grid-column:2!important;grid-row:1!important;
+    display:grid!important;visibility:visible!important;opacity:1!important;
+    position:static!important;justify-self:end!important;align-self:center!important;
+    width:40px!important;min-width:40px!important;max-width:40px!important;
+    height:40px!important;flex:none!important;margin:0!important;
+  }
+  .topbar>nav{grid-column:1 / -1!important;}
+}
