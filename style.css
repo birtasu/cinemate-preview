@@ -584,22 +584,15 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
 }
 
 
-/* Mobile header: reserve a dedicated grid cell for the settings button */
+
+/* Settings is the final item in the main navigation */
+.settings-nav{
+  display:flex;align-items:center;justify-content:center;
+  flex:0 0 44px;min-width:44px;width:44px;
+  padding:8px;font-size:19px;
+  border:1px solid var(--line);background:var(--panel);
+}
+.settings-nav:hover{color:#eaf6ff;background:var(--accent-soft);border-color:var(--accent)}
 @media(max-width:700px){
-  .topbar{
-    display:grid!important;
-    grid-template-columns:minmax(0,1fr) 40px!important;
-    align-items:center!important;
-    justify-content:initial!important;
-    column-gap:12px!important;
-  }
-  .topbar>.brand{grid-column:1!important;grid-row:1!important;min-width:0!important;}
-  .topbar>#settingsBtn{
-    grid-column:2!important;grid-row:1!important;
-    display:grid!important;visibility:visible!important;opacity:1!important;
-    position:static!important;justify-self:end!important;align-self:center!important;
-    width:40px!important;min-width:40px!important;max-width:40px!important;
-    height:40px!important;flex:none!important;margin:0!important;
-  }
-  .topbar>nav{grid-column:1 / -1!important;}
+  .topbar nav .settings-nav{flex:0 0 48px;min-width:48px;width:48px;height:50px;padding:7px;font-size:20px}
 }
