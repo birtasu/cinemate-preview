@@ -49,3 +49,49 @@ nav{display:flex;gap:5px;align-items:center}.nav{font-size:13px}.poster-button{d
 /* CineMate 0.8.2 — individual hidden recommendations */
 .rec-view-tabs{display:flex;gap:8px;margin:20px 0 14px;flex-wrap:wrap}.rec-view-tab{background:var(--panel);color:var(--muted);border:1px solid var(--line);padding:10px 16px;border-radius:9px;font-weight:650}.rec-view-tab.active{background:#4a242b;border-color:#8f3941;color:#fff}.rec-view-tab span{display:inline-block;margin-left:5px;color:#f0bd65}.hidden-rec-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 18px}.hidden-rec-toolbar p{margin:0}.hidden-rec-toolbar .secondary{white-space:nowrap}
 @media(max-width:520px){.hidden-rec-toolbar{align-items:stretch;flex-direction:column}.hidden-rec-toolbar .secondary{align-self:flex-start}}
+
+/* CineMate 0.8.3 — mobile-first recommendation shelves and TV status badges */
+.poster-show-status{letter-spacing:.01em;border:1px solid #ffffff24;text-shadow:0 1px 2px #0008}
+.poster-show-status.status-ended{background:#244b3beF;color:#b9f5d4}
+.poster-show-status.status-ongoing{background:#24405beF;color:#c5e2ff}
+.poster-show-status.status-canceled{background:#63303aef;color:#ffd0d4}
+#recommendationsView .rec-shelf{margin:26px 0 34px}
+#recommendationsView .rec-shelf-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#recommendationsView .rec-shelf-head h3{letter-spacing:-.35px}
+#recommendationsView .rec-shelf-head p{max-width:60ch}
+#recommendationsView .movie-card{min-width:0}
+#recommendationsView .movie-card .poster-button{border-radius:12px}
+#recommendationsView .movie-card .poster{border-radius:12px}
+#recommendationsView .movie-card .card-actions .small-btn{flex:1;min-width:0}
+#recommendationsView .rec-feedback .small-btn{min-height:36px}
+@media(max-width:700px){
+  .topbar nav{scrollbar-width:none;overscroll-behavior-x:contain}
+  .topbar nav::-webkit-scrollbar{display:none}
+  #recommendationsView .section-head{gap:10px}
+  #recommendationsView .section-head .secondary{width:100%;min-height:44px}
+  #recommendationsView>p.muted{font-size:12px;line-height:1.6}
+  #recommendationsView .rec-view-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:17px 0 12px}
+  #recommendationsView .rec-view-tab{padding:12px 8px;min-height:44px}
+  #recommendationsView .rec-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:7px;margin:12px 0 16px;padding:2px 1px 7px;scrollbar-width:none}
+  #recommendationsView .rec-tabs::-webkit-scrollbar{display:none}
+  #recommendationsView .rec-tab{flex:0 0 auto;min-height:38px;padding:8px 15px}
+  #recSections .movie-grid,#hiddenRecSections .movie-grid{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 14px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin}
+  #recSections .movie-card,#hiddenRecSections .movie-card{flex:0 0 clamp(142px,43vw,174px);width:clamp(142px,43vw,174px);scroll-snap-align:start;padding:7px;background:linear-gradient(160deg,#202027,#17171d);border:1px solid #ffffff0d;border-radius:14px;box-shadow:0 5px 16px #0003}
+  #recommendationsView .movie-title{font-size:13px;line-height:1.35;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px;margin:9px 1px 4px}
+  #recommendationsView .movie-meta{font-size:10px}
+  #recommendationsView .reason{font-size:10px;min-height:0;line-height:1.4;margin:7px 1px}
+  #recommendationsView .card-actions{gap:5px;margin-top:8px}
+  #recommendationsView .card-actions .small-btn{padding:8px 5px;font-size:10px;min-height:36px}
+  #recommendationsView .rec-feedback{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px}
+  #recommendationsView .rec-feedback .small-btn{font-size:9px;padding:7px 3px;min-height:38px}
+  #recommendationsView .poster-show-status{font-size:8px;padding:5px 6px;bottom:5px!important}
+  #recommendationsView .poster-ratings{gap:3px}
+  #recommendationsView .rating-chip{font-size:8px;padding:5px 4px}
+  #recommendationsView .hidden-rec-toolbar{padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+  #recommendationsView .hidden-rec-toolbar .secondary{width:100%;min-height:42px}
+}
+@media(max-width:380px){
+  #recSections .movie-card,#hiddenRecSections .movie-card{flex-basis:clamp(132px,42vw,154px);width:clamp(132px,42vw,154px)}
+  #recommendationsView .rec-shelf-head{display:block}
+  #recommendationsView .rec-shelf-head p{margin-top:5px}
+}
