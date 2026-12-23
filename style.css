@@ -559,3 +559,26 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
 #detailModal:has(>.detail-card).hidden{
   display:none!important;
 }
+
+
+/* Keep the settings control visible in the app header on every screen size */
+#settingsBtn.icon-btn{
+  display:grid!important;
+  place-items:center!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:relative!important;
+  z-index:25!important;
+  flex:0 0 42px!important;
+  width:42px!important;
+  height:42px!important;
+  margin-left:auto!important;
+}
+@media(max-width:700px){
+  .topbar #settingsBtn.icon-btn{
+    flex-basis:40px!important;
+    width:40px!important;
+    height:40px!important;
+    order:2!important;
+  }
+}
