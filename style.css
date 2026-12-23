@@ -684,3 +684,65 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
 
 /* The hidden state must override the modal's forced flex layout. */
 #editModal.hidden{display:none!important}
+
+
+/* My Record: restore a conventional centered dialog instead of a near-fullscreen panel. */
+#editModal{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:16px!important;
+  overflow:hidden!important;
+}
+#editModal>.modal-card{
+  box-sizing:border-box!important;
+  width:min(520px,100%)!important;
+  max-width:520px!important;
+  max-height:calc(100dvh - 32px)!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:auto!important;
+  padding:26px 24px!important;
+  border-radius:16px!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+#editModal .modal-card>.close{
+  position:absolute!important;
+  top:10px!important;
+  right:10px!important;
+  float:none!important;
+  margin:0!important;
+}
+#editModal .modal-card>h2{padding-right:52px!important}
+@media(max-width:700px){
+  #editModal{padding:16px!important}
+  #editModal>.modal-card{
+    width:min(520px,100%)!important;
+    max-width:520px!important;
+    max-height:calc(100dvh - 32px)!important;
+    padding:24px 18px!important;
+    border-radius:16px!important;
+  }
+}
+
+/* Keep the episode count at the true horizontal center of each season row. */
+.season-counts li.season-row{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)!important;
+}
+.season-counts li.season-row>span{grid-column:1!important;justify-self:start!important}
+.season-counts li.season-row>b{
+  grid-column:2!important;
+  justify-self:center!important;
+  width:100%;
+  text-align:center!important;
+}
+.season-counts li.season-row>.season-preview-btn{
+  grid-column:3!important;
+  justify-self:end!important;
+  min-width:0!important;
+}
+@media(max-width:420px){
+  .season-counts li.season-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)!important;gap:7px 6px!important}
+  .season-counts li.season-row>.season-preview-btn{font-size:9px;padding:6px 5px}
+}
