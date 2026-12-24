@@ -931,3 +931,7 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
     padding:28px 30px!important;
   }
 }
+
+
+/* Clarify season/episode numbering in the TV progress editor. */
+.episode-position .episode-numbering-hint{grid-column:1/-1;margin:0 0 2px;}
