@@ -935,3 +935,8 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
 
 /* Clarify season/episode numbering in the TV progress editor. */
 .episode-position .episode-numbering-hint{grid-column:1/-1;margin:0 0 2px;}
+
+
+/* Keep poster status and release badges uniform and evenly spaced. */
+.poster-badges{position:absolute;left:6px;right:6px;bottom:7px;display:flex;flex-direction:column;align-items:stretch;gap:4px;pointer-events:none;}
+.poster-badges .poster-personal-status,.poster-badges .poster-show-status,.poster-badges .poster-next-episode,.poster-badges .poster-unwatched{position:static;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;max-width:100%;min-width:0;height:22px;min-height:22px;padding:0 7px;margin:0;border-radius:5px;font-size:9px;line-height:1;font-weight:750;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
