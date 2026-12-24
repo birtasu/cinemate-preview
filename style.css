@@ -1078,3 +1078,31 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
     font-size:10px!important;
   }
 }
+
+
+/* Empty season preview slots must not create an invisible second grid row.
+   That extra row was making the visible season controls appear too high. */
+#detailModal .season-counts li.season-row{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto auto!important;
+  grid-template-rows:auto!important;
+  align-items:center!important;
+  align-content:center!important;
+  min-height:56px!important;
+  box-sizing:border-box!important;
+}
+#detailModal .season-counts li.season-row>.season-video-slot:empty{
+  display:none!important;
+}
+#detailModal .season-counts li.season-row>span,
+#detailModal .season-counts li.season-row>b,
+#detailModal .season-counts li.season-row>.season-preview-btn{
+  align-self:center!important;
+  margin-block:0!important;
+}
+#detailModal .season-counts li.season-row>.season-video-slot:not(:empty){
+  grid-column:1/-1!important;
+  width:100%!important;
+  min-width:0!important;
+  display:block!important;
+}
