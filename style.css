@@ -916,3 +916,18 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
 .auth-nav{border:1px solid #51404a;color:#f0b5ba}.auth-nav.authenticated{color:#9ed9b0;border-color:#365c46}.auth-nav:hover{border-color:var(--red)}
 
 .delete-btn{background:#3a2024;color:#ffb8bd;border:1px solid #71343b;border-radius:8px;padding:13px 18px;font-weight:700}.delete-btn:hover{background:#51262c;border-color:#b84b56}
+
+
+/* Desktop: keep the My Record dialog compact; mobile layout remains unchanged. */
+@media(min-width:701px){
+  #editModal>.modal-card{
+    width:min(560px,calc(100vw - 48px))!important;
+    max-width:560px!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:calc(100dvh - 48px)!important;
+    margin:auto!important;
+    transform:none!important;
+    padding:28px 30px!important;
+  }
+}
