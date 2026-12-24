@@ -947,3 +947,26 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
   .auth-nav.authenticated{flex:0 0 auto;min-width:0;width:auto;font-size:0;padding:8px 12px;}
   .auth-nav.authenticated::after{content:"✓ Акаунт";font-size:12px;}
 }
+
+
+/* Keep the detail poster anchored to the top when expandable season details change height. */
+#detailModal .detail-hero{
+  align-items:flex-start!important;
+}
+#detailModal .detail-hero .detail-poster{
+  align-self:flex-start!important;
+  flex-shrink:0;
+}
+
+/* Center every season-row element on the same vertical axis. */
+#detailModal .season-counts li.season-row{
+  min-height:68px;
+  align-items:center!important;
+}
+#detailModal .season-counts li.season-row>span,
+#detailModal .season-counts li.season-row>b,
+#detailModal .season-counts li.season-row>.season-preview-btn{
+  align-self:center!important;
+  margin-top:0!important;
+  margin-bottom:0!important;
+}
