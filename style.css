@@ -1000,3 +1000,81 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
   #detailModal .season-counts li>b{font-size:11px}
   #detailModal .season-counts li>.season-preview-btn{font-size:10px;padding:6px 5px}
 }
+
+
+/* Keep the backdrop artwork at a constant scale as season details expand. */
+#detailModal .detail-hero{
+  background-size:100% auto,100% auto!important;
+  background-position:top center,top center!important;
+  background-repeat:no-repeat,no-repeat!important;
+  align-items:flex-start!important;
+}
+#detailModal .detail-hero>.detail-poster{
+  flex:0 0 155px!important;
+  width:155px!important;
+  align-self:flex-start!important;
+}
+#detailModal .detail-hero>.detail-info{
+  flex:1 1 auto!important;
+  min-width:0!important;
+}
+
+/* One row, with the season label, episode count and action centered vertically. */
+#detailModal .season-counts ul>li.season-row{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto auto!important;
+  align-items:center!important;
+  justify-content:initial!important;
+  min-height:56px!important;
+  gap:8px 14px!important;
+}
+#detailModal .season-counts ul>li.season-row>span,
+#detailModal .season-counts ul>li.season-row>b,
+#detailModal .season-counts ul>li.season-row>.season-preview-btn{
+  align-self:center!important;
+  margin:0!important;
+  line-height:1.25!important;
+}
+#detailModal .season-counts ul>li.season-row>span{
+  display:flex!important;
+  align-items:center!important;
+  min-height:36px;
+}
+#detailModal .season-counts ul>li.season-row>b{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:36px;
+  text-align:center!important;
+  white-space:nowrap;
+}
+#detailModal .season-counts ul>li.season-row>.season-preview-btn{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:36px!important;
+  white-space:nowrap;
+}
+#detailModal .season-counts ul>li.season-row>.season-video-slot{
+  grid-column:1/-1!important;
+  width:100%;
+  min-width:0;
+}
+@media(max-width:700px){
+  #detailModal .detail-hero>.detail-poster{
+    flex-basis:92px!important;
+    width:92px!important;
+  }
+}
+@media(max-width:420px){
+  #detailModal .season-counts ul>li.season-row{
+    grid-template-columns:minmax(0,1fr) auto auto!important;
+    gap:7px!important;
+    min-height:52px!important;
+  }
+  #detailModal .season-counts ul>li.season-row>.season-preview-btn{
+    min-height:32px!important;
+    padding:6px 5px!important;
+    font-size:10px!important;
+  }
+}
