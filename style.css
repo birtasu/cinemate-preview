@@ -947,3 +947,56 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
   .auth-nav.authenticated{flex:0 0 auto;min-width:0;width:auto;font-size:0;padding:8px 12px;}
   .auth-nav.authenticated::after{content:"✓ Акаунт";font-size:12px;}
 }
+
+
+
+/* Keep the detail poster anchored to the top when expandable season details change height. */
+#detailModal .detail-hero{
+  align-items:flex-start!important;
+}
+#detailModal .detail-hero .detail-poster{
+  align-self:flex-start!important;
+  flex-shrink:0;
+}
+
+/* The generated season list items have no extra class: target the actual li elements. */
+#detailModal .season-counts li{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)!important;
+  align-items:center!important;
+  min-height:68px;
+  gap:8px 12px!important;
+}
+#detailModal .season-counts li>span{
+  grid-column:1!important;
+  justify-self:start!important;
+  align-self:center!important;
+  min-width:0;
+  margin:0!important;
+}
+#detailModal .season-counts li>b{
+  grid-column:2!important;
+  justify-self:center!important;
+  align-self:center!important;
+  width:100%;
+  margin:0!important;
+  text-align:center!important;
+}
+#detailModal .season-counts li>.season-preview-btn{
+  grid-column:3!important;
+  justify-self:end!important;
+  align-self:center!important;
+  min-width:0!important;
+  margin:0!important;
+}
+#detailModal .season-counts li>.season-video-slot{
+  grid-column:1/-1!important;
+  width:100%;
+  min-width:0;
+}
+@media(max-width:420px){
+  #detailModal .season-counts li{gap:7px 6px!important;min-height:62px}
+  #detailModal .season-counts li>span{font-size:12px}
+  #detailModal .season-counts li>b{font-size:11px}
+  #detailModal .season-counts li>.season-preview-btn{font-size:10px;padding:6px 5px}
+}
