@@ -940,3 +940,10 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
 /* Keep poster status and release badges uniform and evenly spaced. */
 .poster-badges{position:absolute;left:6px;right:6px;bottom:7px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none;}
 .poster-badges .poster-personal-status,.poster-badges .poster-show-status,.poster-badges .poster-next-episode,.poster-badges .poster-unwatched{position:static;display:flex;align-items:center;justify-content:flex-start;box-sizing:border-box;width:max-content;max-width:100%;min-width:0;height:22px;min-height:22px;padding:0 8px;margin:0;border-radius:5px;font-size:9px;line-height:1;font-weight:750;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+
+/* Keep the signed-in account control compact on mobile; the full email remains available to assistive tech and in the button title. */
+@media(max-width:700px){
+  .auth-nav.authenticated{flex:0 0 auto;min-width:0;width:auto;font-size:0;padding:8px 12px;}
+  .auth-nav.authenticated::after{content:"✓ Акаунт";font-size:12px;}
+}
