@@ -1106,3 +1106,16 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
   min-width:0!important;
   display:block!important;
 }
+
+/* MDBList external rating panel */
+.external-ratings{margin:12px 0 14px;padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:#101a28}
+.external-ratings-heading{font-size:12px;font-weight:800;letter-spacing:.02em;margin-bottom:9px;color:#dce8f7}
+.external-ratings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.external-rating{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;padding:8px 9px;border:1px solid #2a394d;border-radius:8px;background:#172438;color:inherit;text-decoration:none;min-width:0}
+.external-rating>span{font-size:10px;color:#bdcadd;min-width:0}
+.external-rating>strong{font-size:13px;color:#f4f7fb;white-space:nowrap}
+.external-rating>small{grid-column:1/-1;color:#8292a7;font-size:9px}
+.external-rating:hover{border-color:#6687b2}
+.external-ratings-credit{display:inline-block;margin-top:9px;color:#8da9cc;font-size:9px;text-decoration:none}
+.external-ratings-empty,.external-ratings-loading{margin:0;color:var(--muted);font-size:10px;line-height:1.45}
+@media(max-width:420px){.external-ratings{padding:10px}.external-ratings-grid{grid-template-columns:1fr}.external-rating{grid-template-columns:minmax(0,1fr) auto}}
