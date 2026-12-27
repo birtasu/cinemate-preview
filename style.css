@@ -1119,3 +1119,27 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
 .external-ratings-credit{display:inline-block;margin-top:9px;color:#8da9cc;font-size:9px;text-decoration:none}
 .external-ratings-empty,.external-ratings-loading{margin:0;color:var(--muted);font-size:10px;line-height:1.45}
 @media(max-width:420px){.external-ratings{padding:10px}.external-ratings-grid{grid-template-columns:1fr}.external-rating{grid-template-columns:minmax(0,1fr) auto}}
+
+
+/* Expandable season episode lists */
+.season-counts{margin-top:14px;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(12,22,36,.76)}
+.season-counts-summary{margin:0 0 10px;font-size:14px;color:var(--text)}
+.season-counts-summary span{font-size:11px;font-weight:400;color:var(--muted)}
+.episode-seasons{display:grid;gap:8px}
+.episode-season{border:1px solid var(--line);border-radius:10px;background:rgba(30,47,68,.72);overflow:hidden}
+.episode-season>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;cursor:pointer;list-style:none;font-weight:600}
+.episode-season>summary::-webkit-details-marker{display:none}
+.episode-season>summary:after{content:'＋';color:var(--muted);font-size:15px}
+.episode-season[open]>summary:after{content:'−'}
+.episode-season>summary b{color:#e6bd70;white-space:nowrap}
+.episode-season-content{padding:0 14px 12px}
+.episode-loading,.episode-empty{margin:0;padding:9px 2px;color:var(--muted);font-size:12px}
+.episode-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.episode-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid rgba(130,150,175,.14)}
+.episode-item:last-child{border-bottom:0}
+.episode-title{display:flex;align-items:baseline;gap:7px;min-width:0;font-size:12px}
+.episode-title>b{color:#e6bd70;flex:0 0 auto}
+.episode-name{overflow-wrap:anywhere;color:var(--text)}
+.episode-date{flex:0 0 auto;text-align:right;font-size:11px;color:var(--muted)}
+.episode-date.upcoming{color:#9fc4ff}
+@media(max-width:520px){.season-counts{padding:11px}.season-counts-summary{font-size:13px}.season-counts-summary span{display:block;margin-top:3px}.episode-item{align-items:flex-start;flex-direction:column;gap:4px}.episode-date{text-align:left;padding-left:21px}}
