@@ -330,7 +330,7 @@ async function loadSeasonEpisodes(panel){
   const data=await tmdb("/tv/"+id+"/season/"+season),episodes=data.episodes||[];
   if(!episodes.length){content.innerHTML='<p class="episode-empty">Інформація про серії поки недоступна.</p>';panel.dataset.loaded="1";return}
   const today=new Date().toISOString().slice(0,10);
-  content.innerHTML='<ol class="episode-list">'+episodes.map(ep=>{
+  content.innerHTML='<div class="episode-season-tools"><button type="button" class="small-btn season-preview-btn" data-season-preview="'+season+'" data-series-id="'+id+'" data-series-title="'+esc(titleOf(itemFor(id,"tv")||{}))+'">▶ Огляд сезону</button><div class="season-video-slot" id="seasonVideo'+season+'"></div></div><ol class="episode-list">'+episodes.map(ep=>{
    const number=Number(ep.episode_number)||0,date=ep.air_date||"",future=!!date&&date>today;
    const dateText=date?(future?"Заплановано: ":"Дата виходу: ")+formatDate(date):"Дата не оголошена";
    const name=ep.name?'<span class="episode-name">'+esc(ep.name)+'</span>':"";
