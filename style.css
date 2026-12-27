@@ -960,21 +960,21 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
 }
 
 /* The generated season list items have no extra class: target the actual li elements. */
-#detailModal .season-counts li{
+#detailModal .season-counts > ul > li{
   display:grid!important;
   grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)!important;
   align-items:center!important;
   min-height:68px;
   gap:8px 12px!important;
 }
-#detailModal .season-counts li>span{
+#detailModal .season-counts > ul > li>span{
   grid-column:1!important;
   justify-self:start!important;
   align-self:center!important;
   min-width:0;
   margin:0!important;
 }
-#detailModal .season-counts li>b{
+#detailModal .season-counts > ul > li>b{
   grid-column:2!important;
   justify-self:center!important;
   align-self:center!important;
@@ -982,23 +982,23 @@ footer{border-color:#243a52;color:#7990a9;padding:26px clamp(18px,4vw,64px)}
   margin:0!important;
   text-align:center!important;
 }
-#detailModal .season-counts li>.season-preview-btn{
+#detailModal .season-counts > ul > li>.season-preview-btn{
   grid-column:3!important;
   justify-self:end!important;
   align-self:center!important;
   min-width:0!important;
   margin:0!important;
 }
-#detailModal .season-counts li>.season-video-slot{
+#detailModal .season-counts > ul > li>.season-video-slot{
   grid-column:1/-1!important;
   width:100%;
   min-width:0;
 }
 @media(max-width:420px){
-  #detailModal .season-counts li{gap:7px 6px!important;min-height:62px}
-  #detailModal .season-counts li>span{font-size:12px}
-  #detailModal .season-counts li>b{font-size:11px}
-  #detailModal .season-counts li>.season-preview-btn{font-size:10px;padding:6px 5px}
+  #detailModal .season-counts > ul > li{gap:7px 6px!important;min-height:62px}
+  #detailModal .season-counts > ul > li>span{font-size:12px}
+  #detailModal .season-counts > ul > li>b{font-size:11px}
+  #detailModal .season-counts > ul > li>.season-preview-btn{font-size:10px;padding:6px 5px}
 }
 
 
